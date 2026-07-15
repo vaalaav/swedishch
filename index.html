@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SveaCloud | Databas API & Media Hosting</title>
+    <style>
+        :root {
+            --primary: #005b9f; /* Шведский синий */
+            --secondary: #ffc200; /* Шведский желтый */
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --text: #ffffff;
+            --text-muted: #aaaaaa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--surface);
+            padding: 3rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--secondary);
+        }
+
+        h1 { 
+            margin: 0; 
+            color: var(--secondary); 
+            font-size: 2.5rem;
+        }
+
+        p.subtitle { 
+            color: var(--text-muted); 
+            font-size: 1.2rem;
+            margin-top: 10px; 
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 { 
+            border-bottom: 2px solid var(--primary); 
+            padding-bottom: 10px; 
+            margin-top: 0;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+
+        button:hover { 
+            background-color: #00447a; 
+        }
+
+        pre {
+            background-color: #000000;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            color: #00ff00; /* Консольный зеленый цвет */
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            border: 1px solid #333;
+        }
+
+        input[type="file"] {
+            display: block;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            width: 100%;
+            padding: 10px;
+            background: #2a2a2a;
+            border-radius: 4px;
+        }
+
+        .status-msg {
+            color: var(--secondary);
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SveaCloud</h1>
+    <p class="subtitle">Säker molnlagring och Databas-API i Sverige</p>
+</header>
+
+<div class="container">
+    <!-- Секция хостинга файлов (Media Hosting) -->
+    <div class="card">
+        <h2>Mediafilvärd</h2>
+        <p>Ladda upp och hantera dina bilder, videor och dokument på våra blixtsnabba servrar. Generera CDN-länkar direkt.</p>
+        
+        <input type="file" id="fileInput">
+        <button onclick="uploadFile()">Ladda upp fil</button>
+        <div id="uploadStatus" class="status-msg"></div>
+    </div>
+
+    <!-- Секция API базы данных (Database API) -->
+    <div class="card">
+        <h2>Databas API</h2>
+        <p>Hämta, uppdatera och spara data snabbt via vårt säkra RESTful API. JSON-stöd ingår som standard.</p>
+        
+        <button onclick="fetchData()">Testa API-anrop (GET)</button>
+        <pre id="apiResponse">// JSON-svar från databasen visas här...
+// Status: Väntar på anrop.</pre>
+    </div>
+</div>
+
+<script>
+    // Имитация загрузки медиафайла
+    function uploadFile() {
+        const fileInput = document.getElementById('fileInput');
+        const status = document.getElementById('uploadStatus');
+        
+        if (fileInput.files.length > 0) {
+            const fileName = fileInput.files[0].name;
+            status.style.color = "var(--text)";
+            status.innerText = `Laddar upp "${fileName}"...`;
+            
+            // Имитация задержки сети
+            setTimeout(() => {
+                status.style.color = "var(--secondary)";
+                status.innerText = `Framgång! "${fileName}" är nu tillgänglig via CDN.`;
+            }, 1500);
+        } else {
+            status.style.color = "#ff4444";
+            status.innerText = "Fel: Vänligen välj en fil först.";
+        }
+    }
+
+    // Имитация обращения к базе данных API
+    function fetchData() {
+        const responseElement = document.getElementById('apiResponse');
+        responseElement.style.color = "#aaaaaa";
+        responseElement.innerText = "Ansluter till databasen...";
+        
+        // Имитация задержки ответа сервера
+        setTimeout(() => {
+            const mockData = {
+                "status": 200,
+                "meddelande": "Data hämtades framgångsrikt",
+                "resultat": [
+                    { "id": 101, "filnamn": "hero_image.png", "storlek": "2.4 MB", "typ": "image/png" },
+                    { "id": 102, "filnamn": "config_backup.json", "storlek": "12 KB", "typ": "application/json" }
+                ]
+            };
+            responseElement.style.color = "#00ff00";
+            responseElement.innerText = JSON.stringify(mockData, null, 4);
+        }, 1200);
+    }
+</script>
+
+</body>
+</html>
