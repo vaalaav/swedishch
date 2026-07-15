@@ -1,194 +1,821 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SveaCloud | Databas API & Media Hosting</title>
-    <style>
-        :root {
-            --primary: #005b9f; /* Шведский синий */
-            --secondary: #ffc200; /* Шведский желтый */
-            --bg: #121212;
-            --surface: #1e1e1e;
-            --text: #ffffff;
-            --text-muted: #aaaaaa;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Källan — Databas-API &amp; mediahotell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d1a17;
+    --bg-2: #10221e;
+    --panel: #142924;
+    --line: rgba(232, 226, 208, 0.12);
+    --birch: #e8e2d0;
+    --birch-dim: #b9b2a0;
+    --moss: #7fa885;
+    --moss-bright: #a9cf9f;
+    --ice: #7fa8c9;
+    --ice-dim: #5c7f99;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Work Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
 
-        header {
-            background-color: var(--surface);
-            padding: 3rem 1rem;
-            text-align: center;
-            border-bottom: 4px solid var(--secondary);
-        }
+  body{
+    background: var(--bg);
+    color: var(--birch);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
 
-        h1 { 
-            margin: 0; 
-            color: var(--secondary); 
-            font-size: 2.5rem;
-        }
+  a{ color: inherit; }
 
-        p.subtitle { 
-            color: var(--text-muted); 
-            font-size: 1.2rem;
-            margin-top: 10px; 
-        }
+  :focus-visible{
+    outline: 2px solid var(--moss-bright);
+    outline-offset: 3px;
+  }
 
-        .container {
-            max-width: 1100px;
-            margin: 3rem auto;
-            padding: 0 1rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
+  .wrap{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
 
-        .card {
-            background-color: var(--surface);
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-            transition: transform 0.2s;
-        }
+  /* ---------- Ambient background contours ---------- */
+  .contours{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .contours svg{ width:100%; height:100%; }
+  .contour-path{
+    fill: none;
+    stroke: var(--moss);
+    stroke-width: 0.6;
+    opacity: 0.5;
+  }
+  .contour-path:nth-child(3n){ stroke: var(--ice); }
 
-        .card:hover {
-            transform: translateY(-5px);
-        }
+  @media (prefers-reduced-motion: no-preference){
+    .contour-path{
+      stroke-dasharray: 6 10;
+      animation: driftDash 40s linear infinite;
+    }
+    @keyframes driftDash{
+      to{ stroke-dashoffset: -800; }
+    }
+  }
 
-        .card h2 { 
-            border-bottom: 2px solid var(--primary); 
-            padding-bottom: 10px; 
-            margin-top: 0;
-        }
+  /* ---------- Nav ---------- */
+  header{
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(13, 26, 23, 0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .logo{
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .logo-mark{
+    width: 22px; height: 22px;
+    display:inline-block;
+  }
+  nav ul{
+    list-style:none;
+    display:flex;
+    gap: 36px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+  nav ul a{
+    text-decoration:none;
+    color: var(--birch-dim);
+    transition: color .2s ease;
+  }
+  nav ul a:hover{ color: var(--moss-bright); }
+  .nav-cta{
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    border: 1px solid var(--moss);
+    color: var(--moss-bright);
+    padding: 8px 18px;
+    border-radius: 3px;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+    white-space: nowrap;
+  }
+  .nav-cta:hover{ background: var(--moss); color: var(--bg); }
+  .nav-links-mobile{ display:none; }
 
-        button {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            cursor: pointer;
-            border-radius: 6px;
-            font-size: 1rem;
-            font-weight: bold;
-            margin-top: 15px;
-            transition: background-color 0.2s;
-            width: 100%;
-        }
+  /* ---------- Hero ---------- */
+  main{ position: relative; z-index: 1; }
 
-        button:hover { 
-            background-color: #00447a; 
-        }
+  .hero{
+    padding: 110px 0 90px;
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--moss-bright);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 24px; height: 1px;
+    background: var(--moss-bright);
+    display:inline-block;
+  }
+  h1{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.4rem, 4.6vw, 4rem);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    color: var(--birch);
+  }
+  h1 em{
+    font-style: normal;
+    color: var(--moss-bright);
+  }
+  .hero p.lead{
+    margin-top: 26px;
+    max-width: 46ch;
+    font-size: 1.08rem;
+    color: var(--birch-dim);
+    font-weight: 300;
+  }
+  .hero-ctas{
+    margin-top: 38px;
+    display:flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-primary{
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    background: var(--moss-bright);
+    color: #0d1a17;
+    padding: 14px 26px;
+    border-radius: 3px;
+    text-decoration:none;
+    font-weight: 500;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 8px 24px rgba(169,207,159,0.18); }
+  .btn-ghost{
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    border: 1px solid var(--line);
+    color: var(--birch);
+    padding: 14px 26px;
+    border-radius: 3px;
+    text-decoration:none;
+    transition: border-color .2s ease;
+  }
+  .btn-ghost:hover{ border-color: var(--ice); }
 
-        pre {
-            background-color: #000000;
-            padding: 1rem;
-            border-radius: 6px;
-            overflow-x: auto;
-            color: #00ff00; /* Консольный зеленый цвет */
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.9rem;
-            border: 1px solid #333;
-        }
+  .hero-stats{
+    margin-top: 50px;
+    display:flex;
+    gap: 44px;
+    font-family: var(--font-mono);
+  }
+  .hero-stats div b{
+    display:block;
+    font-size: 1.5rem;
+    color: var(--birch);
+    font-weight: 500;
+  }
+  .hero-stats div span{
+    font-size: 0.74rem;
+    color: var(--birch-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
 
-        input[type="file"] {
-            display: block;
-            margin-bottom: 15px;
-            color: var(--text-muted);
-            width: 100%;
-            padding: 10px;
-            background: #2a2a2a;
-            border-radius: 4px;
-        }
+  /* ---------- Hero visual: flow diagram ---------- */
+  .hero-visual{
+    position: relative;
+    aspect-ratio: 1/1.05;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: linear-gradient(160deg, var(--panel), var(--bg-2));
+    overflow: hidden;
+  }
+  .hero-visual svg{ width:100%; height:100%; }
+  .flow-label{
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--birch-dim);
+    letter-spacing: 0.04em;
+  }
+  .flow-node-title{
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--birch);
+    font-weight: 500;
+  }
+  .flow-line{
+    stroke: var(--moss);
+    stroke-width: 1.2;
+    fill: none;
+    opacity: 0.7;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .flow-dot{
+      offset-rotate: 0deg;
+      animation: flowMove 4.5s linear infinite;
+    }
+    @keyframes flowMove{
+      0%{ offset-distance: 0%; opacity: 0; }
+      8%{ opacity: 1; }
+      92%{ opacity: 1; }
+      100%{ offset-distance: 100%; opacity: 0; }
+    }
+  }
 
-        .status-msg {
-            color: var(--secondary);
-            margin-top: 15px;
-            font-weight: bold;
-            text-align: center;
-            min-height: 24px;
-        }
-    </style>
+  /* ---------- Section framing ---------- */
+  section{ padding: 100px 0; position: relative; }
+  .section-head{
+    max-width: 620px;
+    margin-bottom: 56px;
+  }
+  .section-head .eyebrow{ margin-bottom: 16px; }
+  .section-head h2{
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .section-head p{
+    margin-top: 16px;
+    color: var(--birch-dim);
+    font-size: 1.02rem;
+    max-width: 52ch;
+  }
+
+  /* ---------- Features ---------- */
+  .features{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .feature{
+    background: var(--bg);
+    padding: 34px 30px;
+    transition: background .25s ease;
+  }
+  .feature:hover{ background: var(--panel); }
+  .feature .icon{
+    width: 34px; height: 34px;
+    margin-bottom: 22px;
+  }
+  .feature h3{
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--birch);
+  }
+  .feature p{
+    color: var(--birch-dim);
+    font-size: 0.95rem;
+  }
+  .feature .tag{
+    display:inline-block;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--moss-bright);
+    border: 1px solid rgba(127,168,133,0.35);
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  /* ---------- Terminal / code sample ---------- */
+  .terminal-section{
+    display:grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .terminal{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .terminal-bar{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .terminal-bar span{
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .terminal-bar .path{
+    margin-left: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--birch-dim);
+  }
+  .terminal pre{
+    padding: 24px 22px;
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: var(--birch-dim);
+  }
+  .terminal .c-key{ color: var(--ice); }
+  .terminal .c-str{ color: var(--moss-bright); }
+  .terminal .c-com{ color: #6b7a72; }
+  .terminal .c-fn{ color: var(--birch); }
+
+  .terminal-copy ul{
+    list-style:none;
+    margin-top: 26px;
+  }
+  .terminal-copy li{
+    display:flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+    color: var(--birch-dim);
+  }
+  .terminal-copy li:last-child{ border-bottom: 1px solid var(--line); }
+  .terminal-copy li b{
+    font-family: var(--font-mono);
+    color: var(--moss-bright);
+    font-weight: 500;
+    min-width: 26px;
+  }
+
+  /* ---------- Pricing: named after water bodies, scale metaphor ---------- */
+  .pricing-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .plan{
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 36px 30px;
+    background: var(--bg);
+    position: relative;
+    display:flex;
+    flex-direction: column;
+  }
+  .plan.mid{
+    border-color: var(--moss);
+    background: linear-gradient(180deg, rgba(127,168,133,0.07), transparent 40%);
+  }
+  .plan .water-scale{
+    display:flex;
+    align-items:flex-end;
+    gap: 3px;
+    height: 20px;
+    margin-bottom: 18px;
+  }
+  .plan .water-scale i{
+    display:block;
+    width: 4px;
+    background: var(--moss);
+    border-radius: 2px;
+    opacity: 0.4;
+  }
+  .plan.mid .water-scale i,
+  .plan.large .water-scale i{ opacity: 1; }
+  .plan .swedish-name{
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--birch);
+  }
+  .plan .translation{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--birch-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+  .plan .price{
+    font-family: var(--font-mono);
+    font-size: 1.9rem;
+    margin-top: 24px;
+    color: var(--birch);
+  }
+  .plan .price span{
+    font-size: 0.85rem;
+    color: var(--birch-dim);
+    font-weight: 400;
+  }
+  .plan ul{
+    list-style:none;
+    margin-top: 26px;
+    flex-grow: 1;
+  }
+  .plan li{
+    font-size: 0.9rem;
+    color: var(--birch-dim);
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  .plan li:first-child{ border-top: none; }
+  .plan .btn-ghost, .plan .btn-primary{
+    margin-top: 26px;
+    text-align: center;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 56px 0 40px;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-grid{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 40px;
+  }
+  .footer-grid h4{
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--moss-bright);
+    margin-bottom: 16px;
+  }
+  .footer-grid ul{ list-style:none; }
+  .footer-grid li{ margin-bottom: 10px; }
+  .footer-grid a{
+    text-decoration:none;
+    color: var(--birch-dim);
+    font-size: 0.9rem;
+    transition: color .2s ease;
+  }
+  .footer-grid a:hover{ color: var(--birch); }
+  .footer-bottom{
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--birch-dim);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 880px){
+    .hero{ grid-template-columns: 1fr; padding-top: 130px; }
+    .hero-visual{ order: -1; max-width: 420px; margin: 0 auto; }
+    .features{ grid-template-columns: 1fr; }
+    .terminal-section{ grid-template-columns: 1fr; }
+    .pricing-grid{ grid-template-columns: 1fr; }
+    nav ul{ display:none; }
+    .footer-grid{ grid-template-columns: 1fr 1fr; }
+  }
+</style>
 </head>
 <body>
 
-<header>
-    <h1>SveaCloud</h1>
-    <p class="subtitle">Säker molnlagring och Databas-API i Sverige</p>
-</header>
-
-<div class="container">
-    <!-- Секция хостинга файлов (Media Hosting) -->
-    <div class="card">
-        <h2>Mediafilvärd</h2>
-        <p>Ladda upp och hantera dina bilder, videor och dokument på våra blixtsnabba servrar. Generera CDN-länkar direkt.</p>
-        
-        <input type="file" id="fileInput">
-        <button onclick="uploadFile()">Ladda upp fil</button>
-        <div id="uploadStatus" class="status-msg"></div>
-    </div>
-
-    <!-- Секция API базы данных (Database API) -->
-    <div class="card">
-        <h2>Databas API</h2>
-        <p>Hämta, uppdatera och spara data snabbt via vårt säkra RESTful API. JSON-stöd ingår som standard.</p>
-        
-        <button onclick="fetchData()">Testa API-anrop (GET)</button>
-        <pre id="apiResponse">// JSON-svar från databasen visas här...
-// Status: Väntar på anrop.</pre>
-    </div>
+<div class="contours" aria-hidden="true">
+  <svg viewBox="0 0 1200 1400" preserveAspectRatio="none">
+    <path class="contour-path" d="M-50,120 C200,60 350,220 600,150 C850,80 1000,200 1250,140" />
+    <path class="contour-path" d="M-50,260 C220,190 380,340 620,280 C860,220 1010,330 1250,270" />
+    <path class="contour-path" d="M-50,400 C240,320 400,460 640,400 C880,340 1020,450 1250,400" />
+    <path class="contour-path" d="M-50,700 C220,640 400,780 640,720 C880,660 1030,770 1250,710" />
+    <path class="contour-path" d="M-50,850 C230,790 410,920 650,860 C890,800 1030,910 1250,860" />
+    <path class="contour-path" d="M-50,1080 C220,1020 400,1150 640,1090 C880,1030 1020,1140 1250,1090" />
+    <path class="contour-path" d="M-50,1250 C230,1190 410,1320 650,1260 C890,1200 1030,1310 1250,1260" />
+  </svg>
 </div>
 
-<script>
-    // Имитация загрузки медиафайла
-    function uploadFile() {
-        const fileInput = document.getElementById('fileInput');
-        const status = document.getElementById('uploadStatus');
-        
-        if (fileInput.files.length > 0) {
-            const fileName = fileInput.files[0].name;
-            status.style.color = "var(--text)";
-            status.innerText = `Laddar upp "${fileName}"...`;
-            
-            // Имитация задержки сети
-            setTimeout(() => {
-                status.style.color = "var(--secondary)";
-                status.innerText = `Framgång! "${fileName}" är nu tillgänglig via CDN.`;
-            }, 1500);
-        } else {
-            status.style.color = "#ff4444";
-            status.innerText = "Fel: Vänligen välj en fil först.";
-        }
-    }
+<header>
+  <nav>
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="#a9cf9f" stroke-width="1.4"/>
+        <path d="M5 12c2-3 5-4 7-2s3 5 7 2" stroke="#7fa8c9" stroke-width="1.4" fill="none"/>
+      </svg>
+      Källan
+    </div>
+    <ul>
+      <li><a href="#funktioner">Funktioner</a></li>
+      <li><a href="#api">API</a></li>
+      <li><a href="#priser">Priser</a></li>
+      <li><a href="#dokument">Dokumentation</a></li>
+    </ul>
+    <a class="nav-cta" href="#priser">Skapa konto</a>
+  </nav>
+</header>
 
-    // Имитация обращения к базе данных API
-    function fetchData() {
-        const responseElement = document.getElementById('apiResponse');
-        responseElement.style.color = "#aaaaaa";
-        responseElement.innerText = "Ansluter till databasen...";
-        
-        // Имитация задержки ответа сервера
-        setTimeout(() => {
-            const mockData = {
-                "status": 200,
-                "meddelande": "Data hämtades framgångsrikt",
-                "resultat": [
-                    { "id": 101, "filnamn": "hero_image.png", "storlek": "2.4 MB", "typ": "image/png" },
-                    { "id": 102, "filnamn": "config_backup.json", "storlek": "12 KB", "typ": "application/json" }
-                ]
-            };
-            responseElement.style.color = "#00ff00";
-            responseElement.innerText = JSON.stringify(mockData, null, 4);
-        }, 1200);
-    }
-</script>
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero wrap">
+    <div>
+      <div class="eyebrow">Databas · API · Mediahotell</div>
+      <h1>Där din data <em>rinner</em><br>fritt.</h1>
+      <p class="lead">Källan är en hanterad databas med ett skarpt REST- och GraphQL-API, ihopkopplad med snabb mediahotellning för bilder, video och ljud. Ett flöde, från rad till fil.</p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="#priser">Börja gratis</a>
+        <a class="btn-ghost" href="#api">Se API:et</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>11 ms</b><span>Medianlatens</span></div>
+        <div><b>99,98%</b><span>Upptid senaste året</span></div>
+        <div><b>4</b><span>Datacenter i Norden</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" role="img" aria-label="Diagram som visar dataflöde från API till databas och mediahotell">
+      <svg viewBox="0 0 420 440">
+        <defs>
+          <path id="pathA" d="M70,90 C130,90 140,210 210,210" />
+          <path id="pathB" d="M210,210 C280,210 290,110 350,110" />
+          <path id="pathC" d="M210,210 C280,210 290,320 350,320" />
+        </defs>
+
+        <path class="flow-line" d="M70,90 C130,90 140,210 210,210" />
+        <path class="flow-line" d="M210,210 C280,210 290,110 350,110" />
+        <path class="flow-line" d="M210,210 C280,210 290,320 350,320" />
+
+        <!-- Node: API request -->
+        <rect x="20" y="66" width="100" height="48" rx="4" fill="#142924" stroke="#7fa885" stroke-width="1"/>
+        <text x="34" y="86" class="flow-node-title">POST /api</text>
+        <text x="34" y="100" class="flow-label">v1 · JSON</text>
+
+        <!-- Node: Källan core -->
+        <circle cx="210" cy="210" r="34" fill="#10221e" stroke="#a9cf9f" stroke-width="1.3"/>
+        <text x="210" y="207" text-anchor="middle" class="flow-node-title">Källan</text>
+        <text x="210" y="220" text-anchor="middle" class="flow-label">kärna</text>
+
+        <!-- Node: Database -->
+        <rect x="350" y="86" width="0" height="0"/>
+        <g transform="translate(350,86)">
+          <rect width="50" height="48" rx="4" fill="#142924" stroke="#7fa8c9" stroke-width="1"/>
+          <text x="9" y="20" class="flow-node-title">DB</text>
+          <text x="6" y="34" class="flow-label">Postgres</text>
+        </g>
+
+        <!-- Node: Media -->
+        <g transform="translate(350,296)">
+          <rect width="50" height="48" rx="4" fill="#142924" stroke="#7fa8c9" stroke-width="1"/>
+          <text x="4" y="20" class="flow-node-title">Media</text>
+          <text x="4" y="34" class="flow-label">CDN</text>
+        </g>
+
+        <circle class="flow-dot" r="3" fill="#a9cf9f" style="offset-path:path('M70,90 C130,90 140,210 210,210');" />
+        <circle class="flow-dot" r="3" fill="#7fa8c9" style="offset-path:path('M210,210 C280,210 290,110 350,110'); animation-delay: 1.1s;" />
+        <circle class="flow-dot" r="3" fill="#7fa8c9" style="offset-path:path('M210,210 C280,210 290,320 350,320'); animation-delay: 2.2s;" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section id="funktioner" class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Byggt som ett vattendrag</div>
+      <h2>Tre delar, ett flöde</h2>
+      <p>Databasen, API-lagret och mediahotellet delar samma rörledning — data behöver aldrig lämna Källan för att bli till en bild, en fil eller ett svar.</p>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 34 34" fill="none"><ellipse cx="17" cy="8" rx="12" ry="4.5" stroke="#a9cf9f" stroke-width="1.3"/><path d="M5,8 v18 c0,2.5 5.4,4.5 12,4.5 s12,-2 12,-4.5 V8" stroke="#a9cf9f" stroke-width="1.3"/><path d="M5,17 c0,2.5 5.4,4.5 12,4.5 s12,-2 12,-4.5" stroke="#a9cf9f" stroke-width="1.3"/></svg>
+        <h3>Hanterad databas</h3>
+        <p>Postgres-kompatibel, automatiska säkerhetskopior var sjätte timme, punktvis återställning och inbyggd granskningslogg.</p>
+        <span class="tag">SQL · JSONB · Full-text</span>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 34 34" fill="none"><rect x="5" y="5" width="24" height="24" rx="4" stroke="#a9cf9f" stroke-width="1.3"/><path d="M12,12 l-4,5 4,5 M22,12 l4,5 -4,5 M19,10 l-4,14" stroke="#a9cf9f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>REST &amp; GraphQL-API</h3>
+        <p>Genereras automatiskt från din tabellstruktur. Radnivåbehörighet, webhooks och realtidsprenumerationer ingår.</p>
+        <span class="tag">Auto-genererat</span>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 34 34" fill="none"><path d="M6,26 L13,14 L19,20 L24,10 L29,26 Z" stroke="#7fa8c9" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="10" r="2.2" stroke="#7fa8c9" stroke-width="1.3"/></svg>
+        <h3>Mediahotell</h3>
+        <p>Ladda upp bild, video och ljud direkt via API:et. Automatisk bildbehandling, komprimering och global CDN-leverans.</p>
+        <span class="tag">Bild · Video · Ljud</span>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 34 34" fill="none"><rect x="6" y="6" width="22" height="22" rx="3" stroke="#a9cf9f" stroke-width="1.3"/><path d="M6,14 h22 M14,14 v14" stroke="#a9cf9f" stroke-width="1.3"/></svg>
+        <h3>Realtidsprenumeration</h3>
+        <p>Lyssna på ändringar i valfri tabell över websocket. Perfekt för live-flöden, chatt eller kollaborativa gränssnitt.</p>
+        <span class="tag">WebSocket</span>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 34 34" fill="none"><path d="M17,4 L28,10 V20 C28,26 23,29 17,31 C11,29 6,26 6,20 V10 Z" stroke="#7fa8c9" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        <h3>Radnivåsäkerhet</h3>
+        <p>Definiera policyer direkt i databasen. Samma regler gäller oavsett om anropet kommer från API, klient eller batch-jobb.</p>
+        <span class="tag">RLS</span>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 34 34" fill="none"><path d="M5,20 C5,20 10,8 17,8 C24,8 29,20 29,20" stroke="#a9cf9f" stroke-width="1.3"/><circle cx="17" cy="8" r="3" stroke="#a9cf9f" stroke-width="1.3"/><path d="M9,26 h16" stroke="#a9cf9f" stroke-width="1.3"/></svg>
+        <h3>Regional replikering</h3>
+        <p>Sprid läsreplikor över Norden för snabbare svarstider oavsett var dina användare befinner sig.</p>
+        <span class="tag">Stockholm · Oslo · Köpenhamn</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= API / TERMINAL ================= -->
+  <section id="api" class="wrap terminal-section">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span></span><span></span><span></span>
+        <div class="path">kallan.dev — ladda upp och fråga</div>
+      </div>
+      <pre><span class="c-com">// 1. Ladda upp en mediafil</span>
+<span class="c-fn">await</span> kallan.media.<span class="c-fn">upload</span>({
+  <span class="c-key">file</span>: bildfil,
+  <span class="c-key">bucket</span>: <span class="c-str">"omslagsbilder"</span>,
+  <span class="c-key">optimera</span>: <span class="c-fn">true</span>
+});
+
+<span class="c-com">// 2. Skriv referensen till databasen</span>
+<span class="c-fn">await</span> kallan.from(<span class="c-str">"artiklar"</span>)
+  .<span class="c-fn">insert</span>({
+    <span class="c-key">titel</span>: <span class="c-str">"Vårflod i Norrland"</span>,
+    <span class="c-key">bild_url</span>: media.url
+  });
+
+<span class="c-com">// 3. Prenumerera på ändringar</span>
+kallan.from(<span class="c-str">"artiklar"</span>)
+  .<span class="c-fn">on</span>(<span class="c-str">"INSERT"</span>, <span class="c-fn">visaNyArtikel</span>)
+  .<span class="c-fn">subscribe</span>();</pre>
+    </div>
+    <div class="terminal-copy">
+      <div class="section-head" style="margin-bottom:0;">
+        <div class="eyebrow">Ett enda API</div>
+        <h2>Från fil till fråga på tre rader</h2>
+        <p>Inget separat lager mellan lagring och databas att underhålla. Samma klient, samma behörigheter, samma flöde.</p>
+      </div>
+      <ul>
+        <li><b>01</b> Autentisering sker en gång — samma nyckel öppnar databas och mediahotell.</li>
+        <li><b>02</b> Uppladdade filer optimeras och distribueras automatiskt via CDN innan svaret returneras.</li>
+        <li><b>03</b> Klientbibliotek finns för JavaScript, Python, Go och Swift.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section id="priser" class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Från bäck till fjord</div>
+      <h2>Priser som växer med flödet</h2>
+      <p>Tre nivåer, uppkallade efter hur vatten samlas i det svenska landskapet — från den minsta bäcken till den öppna fjorden.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="water-scale"><i style="height:6px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:7px"></i></div>
+        <div class="swedish-name">Bäcken</div>
+        <div class="translation">Bäcken · gratisnivå</div>
+        <div class="price">0 kr<span>/mån</span></div>
+        <ul>
+          <li>500 MB databas</li>
+          <li>1 GB mediahotell</li>
+          <li>50 000 API-anrop/mån</li>
+          <li>Community-support</li>
+        </ul>
+        <a class="btn-ghost" href="#">Kom igång</a>
+      </div>
+
+      <div class="plan mid">
+        <div class="water-scale"><i style="height:10px"></i><i style="height:16px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:9px"></i></div>
+        <div class="swedish-name">Ån</div>
+        <div class="translation">Ån · för växande produkter</div>
+        <div class="price">249 kr<span>/mån</span></div>
+        <ul>
+          <li>20 GB databas</li>
+          <li>100 GB mediahotell</li>
+          <li>2 miljoner API-anrop/mån</li>
+          <li>Realtidsprenumerationer</li>
+          <li>E-post­support inom 24 h</li>
+        </ul>
+        <a class="btn-primary" href="#">Välj Ån</a>
+      </div>
+
+      <div class="plan large">
+        <div class="water-scale"><i style="height:14px"></i><i style="height:20px"></i><i style="height:17px"></i><i style="height:22px"></i><i style="height:16px"></i><i style="height:20px"></i></div>
+        <div class="swedish-name">Fjorden</div>
+        <div class="translation">Fjorden · för skala</div>
+        <div class="price">Offert</div>
+        <ul>
+          <li>Obegränsad databas</li>
+          <li>Obegränsat mediahotell</li>
+          <li>Dedikerad replikering</li>
+          <li>SLA 99,99%</li>
+          <li>Egen kontaktperson</li>
+        </ul>
+        <a class="btn-ghost" href="#">Kontakta oss</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:14px;">
+          <svg class="logo-mark" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#a9cf9f" stroke-width="1.4"/>
+            <path d="M5 12c2-3 5-4 7-2s3 5 7 2" stroke="#7fa8c9" stroke-width="1.4" fill="none"/>
+          </svg>
+          Källan
+        </div>
+        <p style="color:var(--birch-dim); font-size:0.9rem; max-width:32ch;">Databas-API och mediahotell, byggt i Norden för utvecklare som vill hålla flödet enkelt.</p>
+      </div>
+      <div>
+        <h4>Produkt</h4>
+        <ul>
+          <li><a href="#funktioner">Funktioner</a></li>
+          <li><a href="#api">API</a></li>
+          <li><a href="#priser">Priser</a></li>
+          <li><a href="#dokument">Dokumentation</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Företag</h4>
+        <ul>
+          <li><a href="#">Om oss</a></li>
+          <li><a href="#">Karriär</a></li>
+          <li><a href="#">Statusrapport</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Juridik</h4>
+        <ul>
+          <li><a href="#">Villkor</a></li>
+          <li><a href="#">Integritetspolicy</a></li>
+          <li><a href="#">Databehandling</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Källan AB, Göteborg</span>
+      <span>Byggt på förnybar el</span>
+    </div>
+  </div>
+</footer>
 
 </body>
 </html>
